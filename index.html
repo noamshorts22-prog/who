@@ -17,7 +17,7 @@
   :root{
     --bg:#050608; --ink:#eef1f3; --dim:#6b717a; --line:rgba(255,255,255,.08);
     --acc:#b8ff38; --alarm:#ff4a3d;
-    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,'Heebo',monospace;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
@@ -75,14 +75,15 @@
 
   /* the ten */
   .t10{margin-top:24px;border:1px solid rgba(184,255,56,.3);border-radius:14px;background:linear-gradient(180deg,rgba(184,255,56,.06),rgba(184,255,56,.015));overflow:hidden}
-  .t10h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--acc)}
+  .t10h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--acc)}
+  .t10h span{letter-spacing:.04em}
   .t10h b{font-weight:500;color:#8b919a;letter-spacing:.1em;font-size:9px}
   .t10 ol{margin:0;padding:4px 14px 8px;list-style:none;counter-reset:t10}
   .t10 li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);counter-increment:t10}
   .t10 li:last-child{border-bottom:0}
   .t10 li::before{content:counter(t10,decimal-leading-zero);font-family:var(--mono);font-size:9px;color:rgba(184,255,56,.6);padding-top:4px;flex:none;width:16px}
   .t10 .k{font-size:12.5px;color:#a4abb3;flex:none;width:92px;line-height:1.45}
-  .t10 .v{font-family:var(--mono);font-size:12.5px;color:#eef1f3;unicode-bidi:plaintext;text-align:left;flex:1;word-break:break-word;line-height:1.45}
+  .t10 .v{font-family:var(--mono);font-size:12.5px;color:#eef1f3;unicode-bidi:isolate;text-align:left;flex:1;word-break:break-word;line-height:1.45}
   .t10 li.hot .v{color:var(--acc)}
   .t10f{margin:0;padding:9px 14px 12px;border-top:1px solid var(--line);font-size:11px;color:#8b919a}
 
@@ -518,7 +519,7 @@
     list.innerHTML='';
     var c=S.contact||{},g=S.geo;
     var rows=[];
-    rows.push({k:'המיקום שלך',v:g?('±'+Math.round(g.acc||0)+'מ · '+g.lat.toFixed(5)+', '+g.lon.toFixed(5)):'ממתין לאישור המיקום',hot:!!g});
+    rows.push({k:'המיקום שלך',v:g?(g.lat.toFixed(5)+', '+g.lon.toFixed(5)+' · ±'+Math.round(g.acc||0)+'m'):'ממתין לאישור המיקום',hot:!!g});
     var who=[c.name,c.tel,c.email].filter(Boolean).join(' · ');
     rows.push({k:'טלפון · אימייל',v:who||'טרם נמסר',hot:!!who});
     var add=function(k,v,hot){if(v&&String(v).trim()!=='')rows.push({k:k,v:String(v),hot:!!hot})};
