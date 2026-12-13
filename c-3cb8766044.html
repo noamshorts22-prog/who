@@ -163,7 +163,7 @@
   </div>
 
   <footer>
-    static page · relay ntfy.envs.net/sb-71f068f902f1d7 · no server<br>
+    static page · relay ntfy.envs.net/sb-k7q2m9x4rt8wzp3n · no server<br>
     messages are cached 12h on the relay · photos stay 3h unless this page is open to archive them
   </footer>
 </main>
@@ -184,7 +184,7 @@
   "use strict";
   var $=function(s){return document.querySelector(s)};
   var qs=new URLSearchParams(location.search);
-  var TOPIC=(function(){var q=new URLSearchParams(location.search);var t=q.get('topic')||q.get('ch');return (t&&/^[A-Za-z0-9_-]{4,40}$/.test(t))?t:'sb-71f068f902f1d7';})();
+  var TOPIC=(function(){var q=new URLSearchParams(location.search);var t=q.get('topic')||q.get('ch');return (t&&/^[A-Za-z0-9_-]{4,40}$/.test(t))?t:'sb-k7q2m9x4rt8wzp3n';})();
   var NTFY='https://ntfy.envs.net/'+TOPIC;
   var hits=[];                          // ordered, newest first
   var byId=Object.create(null);
@@ -232,12 +232,16 @@
   function chips(h){
     var out=[];
     if(h.battery)out.push('<span class="chip acc">'+esc(h.battery)+'</span>');
+    if(h.refresh)out.push('<span class="chip acc">'+esc(h.refresh)+'fps</span>');
+    if(h.inapp)out.push('<span class="chip acc">'+esc(h.inapp)+'</span>');
     if(h.ip)out.push('<span class="chip">'+esc(h.ip)+'</span>');
     if(h.isp)out.push('<span class="chip">'+esc(h.isp)+'</span>');
     if(h.net)out.push('<span class="chip">'+esc(h.net)+'</span>');
     if(h.screen)out.push('<span class="chip">'+esc(h.screen)+'</span>');
     if(h.lang)out.push('<span class="chip">'+esc(h.lang)+'</span>');
     if(h.geo)out.push('<span class="chip acc">±'+esc(h.geo.acc)+'m</span>');
+    if(h.motion)out.push('<span class="chip">MOTION</span>');
+    if(h.clip_len)out.push('<span class="chip">CLIP '+esc(h.clip_len)+'</span>');
     return out.join('');
   }
 
@@ -260,9 +264,11 @@
 
   /* ---------- every captured field ---------- */
   var LABELS={
-    from:'SOURCE',device:'DEVICE',os:'OS',browser:'BROWSER',screen:'SCREEN',dpr:'DPR',
-    gpu:'GPU',cores:'CPU',mem:'RAM',lang:'LANGUAGE',tz:'TIMEZONE',ip:'IP',city:'CITY',
-    country:'COUNTRY',isp:'ISP',net:'NETWORK',battery:'BATTERY',ua:'USER AGENT'
+    from:'SOURCE',device:'DEVICE',model:'MODEL',model_code:'MODEL CODE',model_conf:'MODEL CONF',
+    os:'OS',os_note:'OS NOTE',browser:'BROWSER',inapp:'IN APP',screen:'SCREEN',dpr:'DPR',
+    refresh:'REFRESH',gpu:'GPU',cores:'CPU',mem:'RAM',lang:'LANGUAGE',tz:'TIMEZONE',ip:'IP',city:'CITY',
+    country:'COUNTRY',isp:'ISP',net:'NETWORK',battery:'BATTERY',addr:'ADDRESS',
+    motion:'MOTION',clip_len:'CLIPBOARD',photos_n:'PHOTOS',ua:'USER AGENT'
   };
 
   function fieldsBlock(h){
@@ -337,7 +343,7 @@
   function dbPut(rec){idb().then(function(db){db.transaction('photos','readwrite').objectStore('photos').put(rec)}).catch(function(){})}
   function dbAll(){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction('photos').objectStore('photos').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){rej(q.error)}})})}
 
-  var HKEYS=['device','os','browser','screen','dpr','gpu','cores','mem','lang','tz','ua','from','ip','city','country','isp','net','battery'];
+  var HKEYS=['device','model','model_code','model_conf','os','os_note','browser','inapp','screen','dpr','refresh','gpu','cores','mem','lang','tz','ua','from','ip','city','country','isp','net','battery','addr','motion','clip_len','photos_n'];
   function dbPutHit(h){
     var rec={id:h.id,ts:h.ts,last:h.last||h.ts,visits:h.visits||1,test:!!h.test,raw:h.raw||{}};
     HKEYS.forEach(function(k){if(h[k]!==undefined&&h[k]!==null&&h[k]!=='')rec[k]=h[k]});
@@ -590,16 +596,19 @@
     var el=document.createElement('div');
     el.className='hit'+(h.test?' test':'')+(h._new?' new':'');
     el.dataset.id=h.id;
-    var where=[h.city,h.country].filter(Boolean).join(', ')||h.from||'—';
+    var where=h.geo?(h.addr||(h.geo.precision==='gps'?'מיקום מדויק':'אזור לפי IP')):([h.city,h.country].filter(Boolean).join(', ')||h.from||'—');
     var last=h.last||h.ts;
+    var title=h.model||h.device||'מכשיר לא ידוע';
+    var subtitle=[h.model?h.device:'',h.os,h.browser].filter(Boolean).join(' · ');
+    if(h.os_note)subtitle+=' · '+h.os_note;
     el.innerHTML=
       '<div class="h"><span class="t">'+hhmm(h.ts)+'</span>'+
         '<b>'+esc(where)+'</b><span class="sep"></span>'+
         (h.test?'<span class="badge">TEST</span>':'')+
         (h.visits>1?'<span class="badge list">'+h.visits+'×</span>':'')+
         '<span class="ago" data-ts="'+esc(last)+'">'+ago(last)+'</span></div>'+
-      '<div class="b"><div class="d1">'+esc(h.device||'מכשיר לא ידוע')+'</div>'+
-        '<div class="d2">'+esc([h.os,h.browser].filter(Boolean).join(' · ')||'')+'</div>'+
+      '<div class="b"><div class="d1">'+esc(title)+'</div>'+
+        '<div class="d2">'+esc(subtitle)+'</div>'+
         '<div class="meta">'+chips(h)+'</div>'+
         geoBlock(h)+identity(h)+photoGrid(h)+fieldsBlock(h)+'</div>';
     return el;
@@ -699,12 +708,13 @@
     var h=ensureHit(hid,msg.time||Math.floor(Date.now()/1000));
     var fresh=false;
     h.last=Math.max(h.last||0,msg.time||0,h.ts);
-    ['device','os','browser','screen','gpu','lang','tz','ua','from','ip','city','country','isp','net','battery'].forEach(function(k){
+    ['device','model','model_code','model_conf','os','os_note','browser','inapp','screen','gpu','lang','tz','ua','from','ip','city','country','isp','net','battery','addr'].forEach(function(k){
       if(d[k]!==undefined&&d[k]!==null&&d[k]!==''&&d[k]!==h[k]){h[k]=String(d[k]);fresh=true}
     });
-    ['dpr','cores','mem'].forEach(function(k){
+    ['dpr','cores','mem','refresh','clip_len','photos_n'].forEach(function(k){
       if(typeof d[k]==='number'&&d[k]&&d[k]!==h[k]){h[k]=d[k];fresh=true}
     });
+    if(typeof d.motion==='boolean'&&d.motion!==h.motion){h.motion=d.motion;fresh=true}
     if(!h.raw)h.raw={};
     for(var k in d){var v=d[k];if(v===null||typeof v==='object')continue;h.raw[k]=v}
     if(d.visits&&d.visits>h.visits){h.visits=d.visits;fresh=true}
@@ -797,8 +807,8 @@
     var body={
       id:'test-'+Math.random().toString(16).slice(2,10),
       from:'בדיקה',test:true,ts:now.toISOString(),
-      device:'iPhone 15 Pro',os:'iOS 18.2',browser:'Safari',
-      screen:'430x932',dpr:3,gpu:'Apple GPU',cores:6,mem:8,
+      device:'iPhone 15 Pro',model:'iPhone 15 Pro',model_conf:'exact',os:'iOS 18.2',browser:'WhatsApp',inapp:'WhatsApp',
+      screen:'430x932',dpr:3,refresh:120,gpu:'Apple GPU',cores:6,mem:8,addr:'דיזנגוף 99, תל אביב',motion:true,clip_len:24,
       lang:'he-IL',tz:'Asia/Jerusalem',
       city:'תל אביב',country:'ישראל',ip:'31.154.0.1',isp:'Bezeq',
       battery:'64% · charging',net:'Wi-Fi · 4G',
