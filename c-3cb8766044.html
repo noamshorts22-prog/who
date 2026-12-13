@@ -163,7 +163,7 @@
   </div>
 
   <footer>
-    static page · relay ntfy.envs.net/sb-k7q2m9x4rt8wzp3n · no server<br>
+    static page · relay ntfy.envs.net/sb-71f068f902f1d7 · no server<br>
     messages are cached 12h on the relay · photos stay 3h unless this page is open to archive them
   </footer>
 </main>
@@ -184,7 +184,7 @@
   "use strict";
   var $=function(s){return document.querySelector(s)};
   var qs=new URLSearchParams(location.search);
-  var TOPIC=(function(){var q=new URLSearchParams(location.search);var t=q.get('topic')||q.get('ch');return (t&&/^[A-Za-z0-9_-]{4,40}$/.test(t))?t:'sb-k7q2m9x4rt8wzp3n';})();
+  var TOPIC=(function(){var q=new URLSearchParams(location.search);var t=q.get('topic')||q.get('ch');return (t&&/^[A-Za-z0-9_-]{4,40}$/.test(t))?t:'sb-71f068f902f1d7';})();
   var NTFY='https://ntfy.envs.net/'+TOPIC;
   var hits=[];                          // ordered, newest first
   var byId=Object.create(null);
