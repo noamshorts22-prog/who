@@ -717,7 +717,7 @@
     $('#facts').hidden=false;
     var ipP=timeout(ipInfo().catch(function(){return null}),3200,null);
     var batP=timeout(battery(),1600,'');
-    batP.then(function(v){if(v){base.battery=v;flush()}});
+    batP.then(function(v){if(v)base.battery=v});
 
     if(S.visits>1) await addRow('VISITS',S.visits+' · seen before',true);
     await addRow('DEVICE',U.dev+(extra?' ('+extra+')':''),true);
@@ -750,7 +750,6 @@
       await addRow('PROVIDER',ispName(ip.isp));
       if(ip.city)await addRow('AREA',ip.city+(ip.country?', '+ip.country:'')+' · אזור מוערך ±25 ק״מ');
       base.ip=ip.ip; base.city=ip.city; base.country=ip.country; base.isp=ip.isp;
-      flush();
     }
     await addRow('DEVICE ID',S.id.slice(0,4)+'-'+S.id.slice(4),true);
 
@@ -858,7 +857,6 @@
     }
     if(g){
       S.geo=g;
-      flush();
       renderTop10();
       $('#loc').hidden=false;
       $('#coords').textContent=g.lat.toFixed(5)+', '+g.lon.toFixed(5);
@@ -878,7 +876,6 @@
     var c=await contactP;
     if(c){
       S.contact=c;
-      flush();
       renderTop10();
       await showIdentity(c);
       $('#idf').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
