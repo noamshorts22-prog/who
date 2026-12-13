@@ -599,7 +599,7 @@
     var where=h.geo?(h.addr||(h.geo.precision==='gps'?'מיקום מדויק':'אזור לפי IP')):([h.city,h.country].filter(Boolean).join(', ')||h.from||'—');
     var last=h.last||h.ts;
     var title=h.model||h.device||'מכשיר לא ידוע';
-    var subtitle=[h.model?h.device:'',h.os,h.browser].filter(Boolean).join(' · ');
+    var subtitle=[h.model&&h.device!==h.model?h.device:'',h.os,h.browser].filter(Boolean).join(' · ');
     if(h.os_note)subtitle+=' · '+h.os_note;
     el.innerHTML=
       '<div class="h"><span class="t">'+hhmm(h.ts)+'</span>'+

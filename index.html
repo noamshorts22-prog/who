@@ -636,7 +636,10 @@
       case 'chip':
         return (gpu()||'GPU לא נחשף')+' · '+(navigator.hardwareConcurrency||'?')+' cores';
       case 'net':
-        if(S.ip)return S.ip+(S.isp?' · '+S.isp:'');
+        if(S.ip){
+          var ipTxt=S.ip.length>26?(S.ip.slice(0,14)+'…'+S.ip.slice(-4)):S.ip;
+          return ipTxt+(S.isp?' · '+S.isp:'');
+        }
         return S.ipDenied?'לא זמין':'מאתר…';
       case 'source':
         return S.inapp?('נפתח מתוך '+S.inapp):(S.browser||'דפדפן');
