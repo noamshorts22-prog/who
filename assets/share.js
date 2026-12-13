@@ -16,7 +16,8 @@
 
   function defaultUrl() {
     var qs = new URLSearchParams(location.search);
-    var u = qs.get('u') ? cleanUrl(qs.get('u')) : cleanUrl(new URL('index.html', location.href).toString());
+    var fallback = window.WHO_SHARE_URL || new URL('index.html', location.href).toString();
+    var u = qs.get('u') ? cleanUrl(qs.get('u')) : cleanUrl(fallback);
     var t = qs.get('topic');
     if (t && /^[A-Za-z0-9_-]{4,40}$/.test(t)) {
       var x = new URL(u);
