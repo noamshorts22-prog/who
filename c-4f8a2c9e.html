@@ -567,7 +567,8 @@
           byId[h.id]=h;hits.push(h);
         }
         if(!h.photos)h.photos=[];
-        h.photos.push({u:rec.u,n:rec.n,size:rec.size,date:rec.date,lat:rec.lat,lon:rec.lon,cam:rec.cam,_blob:rec.blob,_thumb:URL.createObjectURL(rec.blob)});
+        if(!h.photos.some(function(q){return q.u===rec.u}))
+          h.photos.push({u:rec.u,n:rec.n,size:rec.size,date:rec.date,lat:rec.lat,lon:rec.lon,cam:rec.cam,_blob:rec.blob,_thumb:URL.createObjectURL(rec.blob)});
       });
       hits.sort(function(a,b){return b.ts-a.ts});
       renderAll();
