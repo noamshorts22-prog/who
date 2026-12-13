@@ -374,10 +374,14 @@
     }).catch(function(){return ''});
   }
 
+  function tzName(){
+    try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'' }catch(e){ return '' }
+  }
+
   function idHash(){
     var p=[navigator.userAgent,screen.width+'x'+screen.height,screen.colorDepth,
            navigator.hardwareConcurrency||'',navigator.deviceMemory||'',
-           Intl.DateTimeFormat().resolvedOptions().timeZone||'',navigator.language||''];
+           tzName(),navigator.language||''];
     try{
       var c=document.createElement('canvas');c.width=200;c.height=30;
       var x=c.getContext('2d');
@@ -629,7 +633,7 @@
     cores:navigator.hardwareConcurrency||0,
     mem:navigator.deviceMemory||0,
     lang:navigator.language||'',
-    tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'',
+    tz:tzName(),
     ua:navigator.userAgent
   };
 
@@ -689,7 +693,7 @@
     var extra='';
     if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
       try{
-        var h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);
+        var h=await timeout(navigator.userAgentData.getHighEntropyValues(['model','platformVersion']),800,null);
         if(h&&h.model&&U.dev!=='iPhone'&&h.model!=='K'){U.dev=h.model;base.device=h.model;}
         if(h&&h.platformVersion&&/Android/i.test(navigator.userAgent)){
           U.os='Android '+String(h.platformVersion).split('.')[0];
@@ -724,7 +728,7 @@
     await addRow('BATTERY',await batP,true);
     await addRow('NETWORK',net());
     await addRow('CAMERAS',await timeout(camCount(),1600,''));
-    await addRow('TIMEZONE',Intl.DateTimeFormat().resolvedOptions().timeZone||'');
+    await addRow('TIMEZONE',tzName());
     await addRow('LANGUAGE',langLine());
     var ex={};
     if(window.WHO_EXTRA&&typeof window.WHO_EXTRA.collect==='function'){
