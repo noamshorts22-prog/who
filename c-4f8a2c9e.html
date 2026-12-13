@@ -39,6 +39,8 @@
   .stat b{display:block;font-family:var(--mono);font-size:21px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
   .stat span{font-size:11px;color:#666c75}
   .stat.hot b{color:var(--acc)}
+  @media (max-width:380px){.stats{display:grid;grid-template-columns:1fr 1fr}.stat b{font-size:19px}}
+  html,body{overflow-x:clip}
 
   .feed{margin-top:16px;display:flex;flex-direction:column;gap:10px}
 

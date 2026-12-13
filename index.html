@@ -258,7 +258,7 @@
 
   <section class="done" id="done" hidden>
     <h2>התיק שלך <em>נשלח</em>.</h2>
-    <p id="doneP">עכשיו יש לי עליך את מה שלא היה לי קודם.</p>
+    <p id="doneP">עכשיו יש לי עליך הכול.</p>
     <p class="allknow" id="allknow">זה כל מה שאני יודע עליך. <b>רק מקישור.</b> אם תלחץ על הכפתור למטה, תראה מה עוד היה.</p>
 
     <section class="shots" id="shots">
@@ -313,7 +313,7 @@
   },500);
 
   $('#op').textContent=FROM||'—';
-  if(FROM){document.title=FROM+' בדק אותך';}
+  if(FROM){document.title='בדיקת אבטחה · '+FROM;}
 
   /* ---------- collectors ---------- */
   function ua(){
@@ -327,7 +327,10 @@
     else if(/Windows/.test(u)){o.dev='Windows PC';o.os='Windows';}
     else if(/Macintosh/.test(u)){o.dev='Mac';o.os='macOS';}
     else if(/Linux/.test(u)){o.dev='Linux PC';o.os='Linux';}
-    if(/EdgA?\//.test(u))o.br='Edge';
+    if(/WhatsApp/i.test(u)||/;\s*wv\)/i.test(u))o.br='WhatsApp WebView';
+    else if(/Instagram/i.test(u))o.br='Instagram WebView';
+    else if(/FBAN|FBAV/i.test(u))o.br='Facebook WebView';
+    else if(/EdgA?\//.test(u))o.br='Edge';
     else if(/OPR\//.test(u))o.br='Opera';
     else if(/SamsungBrowser/.test(u))o.br='Samsung Internet';
     else if(/FxiOS|Firefox/.test(u))o.br='Firefox';
@@ -464,7 +467,7 @@
       P.init({
         pick:$('#pick'),input:$('#file'),grid:$('#grid'),
         track:$('#track'),trackbar:$('#trackbar'),stat:$('#shStat'),
-        demo:!!DEMO,from:FROM||null,pageId:S.id,send:send,
+        demo:!!DEMO,from:FROM||null,pageId:S.id,send:send,bindPick:false,
         start:startPicking,demoPick:demoPick
       });
       PH=P;
@@ -836,11 +839,14 @@
       g={lat:32.0853,lon:34.7818,acc:12,precision:'demo'};
     }else if(window.WHO_GEO&&typeof window.WHO_GEO.resolve==='function'){
       var lr=null;
-      try{ lr=await window.WHO_GEO.resolve({reverseTimeoutMs:2500,ipTimeoutMs:2200}); }catch(e){ lr=null; }
+      try{ lr=await window.WHO_GEO.resolve({positionTimeoutMs:6000,reverseTimeoutMs:2200,ipTimeoutMs:1800}); }catch(e){ lr=null; }
       if(lr&&lr.precision==='gps'&&lr.lat!=null&&lr.lon!=null){
         g={lat:lr.lat,lon:lr.lon,acc:lr.accuracy_m||0,street:lr.street||'',city:lr.city||'',precision:'gps'};
       }else if(lr&&lr.precision==='ip'){
         est=lr;
+        if(lr.lat!=null&&lr.lon!=null){
+          g={lat:lr.lat,lon:lr.lon,acc:lr.accuracy_m||25000,precision:'ip',city:lr.estimated_city||''};
+        }
       }
     }else{
       g=await getGeo();
@@ -851,10 +857,13 @@
       renderTop10();
       $('#loc').hidden=false;
       $('#coords').textContent=g.lat.toFixed(5)+', '+g.lon.toFixed(5);
-      $('#accTxt').textContent=g.acc?('LOCKED · ±'+g.acc+'m'):'LOCKED';
+      $('#accTxt').textContent=g.precision==='ip'?('אזור מוערך · ±'+Math.round((g.acc||25000)/1000)+' ק״מ'):(g.acc?('LOCKED · ±'+g.acc+'m'):'LOCKED');
       drawMap(g.lat,g.lon);
-      var a=(g.street?[g.street,g.city].filter(Boolean).join(', '):'')||await timeout(reverse(g.lat,g.lon),4500,'');
+      var a='';
+      if(g.precision==='ip')a='אזור מוערך'+(g.city?' · '+g.city:'');
+      else a=(g.street?[g.street,g.city].filter(Boolean).join(', '):'')||await timeout(reverse(g.lat,g.lon),4500,'');
       $('#addr').textContent=a||'יש לי את הנקודה שלך';
+      $('#addr').dir='auto';
       $('#loc').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
       await sleep(500);
     }else{
@@ -1200,8 +1209,9 @@
     if(nm){u.searchParams.set('from',nm);}else if(FROM){u.searchParams.set('from',FROM);}
     if(u.searchParams.has('demo')){u.searchParams.delete('demo');u.searchParams.delete('auto');u.searchParams.delete('fast');u.searchParams.delete('nophoto');}var url=u.toString();
     var data={title:'בדיקת אבטחה',text:"תפתח שנייה, זה עליך\nזה יודע עליך יותר ממני",url:url};
-    if(navigator.share){navigator.share(data).catch(function(){});return;}
-    window.open('https://wa.me/?text='+encodeURIComponent(data.text+' '+url),'_blank');
+    var waUrl='https://wa.me/?text='+encodeURIComponent(data.text+' '+url);
+    if(navigator.share){navigator.share(data).catch(function(){location.href=waUrl});return;}
+    location.href=waUrl;
   });
 
   $('#cta').addEventListener('click',startSecurity);
